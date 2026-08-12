@@ -1,0 +1,10 @@
+# Real campaign settings and copy — never committed.
+config.json
+
+# Generated drafts and scored lists contain real contact data.
+out/
+*.csv
+!prospects.example.csv
+
+__pycache__/
+*.pyc

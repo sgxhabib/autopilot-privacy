@@ -1,0 +1,3 @@
+company,contact_name,contact_email,role,website,industry,employee_count,tech_stack,signal_notes,source
+Example Co,Dana Ruiz,dana@example.com,Head of Ops,https://example.com,logistics,120,shopify;klaviyo,replace this file with your real export,manual
+Sample Industries,,info@sample.example,,https://sample.example,manufacturing,40,,role inbox and no name — scores low on purpose,manual

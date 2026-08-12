@@ -1,0 +1,49 @@
+{
+  "_comment": "Copy to config.json and fill in. config.json is gitignored so your real list settings and copy stay out of the repo.",
+
+  "polsia_site_url": "https://REPLACE-ME.example.com",
+  "demo_path": "/demo",
+  "campaign": "q3-outbound",
+  "sender_name": "Habib",
+
+  "min_tier": "warm",
+
+  "subject_template": "Quick question about {company}",
+
+  "body_template": "Hi {first_name},\n\nI'll keep this short — I build tools for {industry} teams and {company} looked like a fit.\n\nRather than describe it, here's a two-minute walkthrough:\n{demo_link}\n\nIf it's not relevant, just say so and I won't follow up.\n\n{sender_name}",
+
+  "rubric": {
+    "signals": {
+      "industry_match": {
+        "points": 30,
+        "values": ["REPLACE-ME"],
+        "detail": "industry is a target vertical"
+      },
+      "size_band": {
+        "points": 25,
+        "min_employees": 10,
+        "max_employees": 500,
+        "detail": "headcount inside the target band"
+      },
+      "tech_match": {
+        "points": 20,
+        "values": [],
+        "detail": "runs a tool we integrate with"
+      },
+      "named_contact": {
+        "points": 15,
+        "detail": "list has a real human, not a role inbox"
+      },
+      "decision_maker": {
+        "points": 10,
+        "titles": ["founder", "ceo", "cto", "head", "director", "vp", "owner"],
+        "detail": "contact can say yes without a committee"
+      }
+    },
+    "tiers": {
+      "hot": 70,
+      "warm": 45,
+      "cool": 0
+    }
+  }
+}
