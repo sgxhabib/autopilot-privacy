@@ -1,48 +1,59 @@
 {
-  "_comment": "Copy to config.json and fill in. config.json is gitignored so your real list settings and copy stay out of the repo.",
+  "_comment": "Copy to config.json and adjust. config.json is gitignored so your campaign copy and list settings stay out of the repo.",
 
-  "polsia_site_url": "https://REPLACE-ME.example.com",
+  "polsia_site_url": "https://stillecho.polsia.io",
   "demo_path": "/demo",
-  "campaign": "q3-outbound",
+  "campaign": "phx-hvac-2026-08",
   "sender_name": "Habib",
 
   "min_tier": "warm",
 
-  "subject_template": "Quick question about {company}",
+  "subject_template": "After-hours calls at {company}",
 
-  "body_template": "Hi {first_name},\n\nI'll keep this short — I build tools for {industry} teams and {company} looked like a fit.\n\nRather than describe it, here's a two-minute walkthrough:\n{demo_link}\n\nIf it's not relevant, just say so and I won't follow up.\n\n{sender_name}",
+  "body_template": "Hi {first_name},\n\nQuick question — when someone's AC quits at 9pm and calls {company}, what happens right now?\n\nMost Phoenix shops your size let it roll to voicemail and catch it in the morning. By then a fair share of those callers have already booked with whoever picked up.\n\nStillecho answers those calls for you. It texts back in seconds, asks the safety and system questions, and leaves a qualified job in your inbox for the morning. Anything that smells like gas or looks electrical goes straight to a human instead.\n\nTwo-minute walkthrough, nothing to install:\n{demo_link}\n\nIf after-hours isn't a problem worth solving right now, just say so and I'll leave it there.\n\n{sender_name}",
 
   "rubric": {
     "signals": {
+      "geo_match": {
+        "points": 40,
+        "values": [
+          "phoenix", "mesa", "tempe", "scottsdale", "chandler", "gilbert",
+          "glendale", "peoria", "surprise", "avondale", "goodyear", "buckeye",
+          "queen creek", "apache junction", "maricopa", "sun city", "el mirage",
+          "fountain hills", "paradise valley", "tolleson", "laveen", "anthem"
+        ],
+        "states": ["az", "arizona"],
+        "detail": "inside the Phoenix service area"
+      },
       "industry_match": {
         "points": 30,
-        "values": ["REPLACE-ME"],
+        "values": ["hvac", "heating", "cooling", "air conditioning", "refrigeration", "plumbing"],
         "detail": "industry is a target vertical"
       },
       "size_band": {
-        "points": 25,
-        "min_employees": 10,
-        "max_employees": 500,
-        "detail": "headcount inside the target band"
-      },
-      "tech_match": {
-        "points": 20,
-        "values": [],
-        "detail": "runs a tool we integrate with"
-      },
-      "named_contact": {
         "points": 15,
-        "detail": "list has a real human, not a role inbox"
+        "min_employees": 2,
+        "max_employees": 25,
+        "detail": "small enough that the owner still answers the phone"
       },
       "decision_maker": {
-        "points": 10,
-        "titles": ["founder", "ceo", "cto", "head", "director", "vp", "owner"],
+        "points": 15,
+        "titles": ["owner", "founder", "president", "ceo", "gm", "general manager", "operations manager"],
         "detail": "contact can say yes without a committee"
+      },
+      "named_contact": {
+        "points": 10,
+        "detail": "list has a real human, not a role inbox"
+      },
+      "tech_match": {
+        "points": 10,
+        "values": ["servicetitan", "housecall pro", "jobber", "service fusion", "fieldedge", "workiz"],
+        "detail": "already books jobs in a dispatch tool"
       }
     },
     "tiers": {
-      "hot": 70,
-      "warm": 45,
+      "hot": 90,
+      "warm": 50,
       "cool": 0
     }
   }

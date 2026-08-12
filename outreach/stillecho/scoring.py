@@ -15,33 +15,42 @@ from .model import Prospect, ScoredProspect, SignalHit
 # replace them in config.json once real reply-rate data exists.
 DEFAULT_RUBRIC: dict[str, Any] = {
     "signals": {
+        # Weighted so that a prospect outside the service area tops out at
+        # "warm" even when every other signal fires — onboarding is local.
+        "geo_match": {
+            "points": 40,
+            "values": [],
+            "detail": "inside the service area",
+        },
         "industry_match": {
             "points": 30,
             "values": [],
             "detail": "industry is a target vertical",
         },
         "size_band": {
-            "points": 25,
-            "min_employees": 10,
-            "max_employees": 500,
+            "points": 15,
+            "min_employees": 2,
+            "max_employees": 25,
             "detail": "headcount inside the target band",
         },
+        "decision_maker": {
+            "points": 15,
+            "titles": ["owner", "founder", "president", "ceo", "gm", "general manager"],
+            "detail": "contact can say yes without a committee",
+        },
+        "named_contact": {
+            "points": 10,
+            "detail": "list has a real human, not a role inbox",
+        },
         "tech_match": {
-            "points": 20,
+            "points": 10,
             "values": [],
             "detail": "runs a tool we integrate with",
         },
-        "named_contact": {
-            "points": 15,
-            "detail": "list has a real human, not a role inbox",
-        },
-        "decision_maker": {
-            "points": 10,
-            "titles": ["founder", "ceo", "cto", "head", "director", "vp", "owner"],
-            "detail": "contact can say yes without a committee",
-        },
     },
-    "tiers": {"hot": 70, "warm": 45, "cool": 0},
+    # `hot` sits above the 80 a non-local prospect can reach with every other
+    # signal firing, so distance alone is enough to keep one out of the top tier.
+    "tiers": {"hot": 90, "warm": 50, "cool": 0},
 }
 
 ROLE_INBOX_PREFIXES = ("info", "hello", "contact", "support", "admin", "sales", "team", "office")
@@ -63,6 +72,16 @@ def score_prospect(prospect: Prospect, rubric: dict[str, Any] | None = None) -> 
         points = float(cfg.get("points", 0))
         if points:
             hits.append(SignalHit(name, points, detail or cfg.get("detail", "")))
+
+    cfg = signals.get("geo_match")
+    if cfg and (prospect.city or prospect.state):
+        # City is matched loosely ("phoenix" hits "north phoenix"), but state is
+        # matched exactly: a substring test would let "az" fire on "Azusa, CA".
+        cities = [str(v).lower() for v in cfg.get("values", []) if str(v).strip()]
+        states = {str(v).lower() for v in cfg.get("states", [])}
+        matched = next((c for c in cities if c in prospect.city), None)
+        if matched or (states and prospect.state in states):
+            fire("geo_match", cfg, f"{prospect.city} {prospect.state}".strip())
 
     cfg = signals.get("industry_match")
     if cfg and prospect.industry:

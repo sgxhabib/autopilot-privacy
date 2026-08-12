@@ -6,25 +6,28 @@ from stillecho.templates import TemplateError, render
 
 RUBRIC = {
     "signals": {
-        "industry_match": {"points": 30, "values": ["logistics"]},
-        "size_band": {"points": 25, "min_employees": 10, "max_employees": 500},
-        "tech_match": {"points": 20, "values": ["shopify"]},
-        "named_contact": {"points": 15},
-        "decision_maker": {"points": 10, "titles": ["head", "ceo"]},
+        "geo_match": {"points": 40, "values": ["phoenix", "mesa"], "states": ["az"]},
+        "industry_match": {"points": 30, "values": ["hvac"]},
+        "size_band": {"points": 15, "min_employees": 2, "max_employees": 25},
+        "decision_maker": {"points": 15, "titles": ["owner"]},
+        "named_contact": {"points": 10},
+        "tech_match": {"points": 10, "values": ["housecall pro"]},
     },
-    "tiers": {"hot": 70, "warm": 45, "cool": 0},
+    "tiers": {"hot": 90, "warm": 50, "cool": 0},
 }
 
 
 def row(**over):
     base = {
-        "company": "Acme",
+        "company": "Acme Air",
         "contact_name": "Dana Ruiz",
         "contact_email": "dana@acme.example",
-        "role": "Head of Ops",
-        "industry": "logistics",
-        "employee_count": "120",
-        "tech_stack": "shopify;klaviyo",
+        "role": "Owner",
+        "industry": "hvac",
+        "city": "Mesa",
+        "state": "AZ",
+        "employee_count": "6",
+        "tech_stack": "housecall pro",
     }
     base.update(over)
     return Prospect.from_row(base, row_number=2)
@@ -47,7 +50,7 @@ class TestImport(unittest.TestCase):
 class TestScoring(unittest.TestCase):
     def test_all_signals_fire(self):
         s = score_prospect(row(), RUBRIC)
-        self.assertEqual(s.score, 100)
+        self.assertEqual(s.score, 120)
         self.assertEqual(s.tier, "hot")
 
     def test_role_inbox_loses_named_contact_points(self):
@@ -55,13 +58,34 @@ class TestScoring(unittest.TestCase):
         self.assertNotIn("named_contact", [h.name for h in s.hits])
 
     def test_out_of_band_headcount_scores_lower(self):
-        s = score_prospect(row(employee_count="9000"), RUBRIC)
-        self.assertEqual(s.score, 75)
+        s = score_prospect(row(employee_count="900"), RUBRIC)
+        self.assertEqual(s.score, 105)
 
     def test_rationale_explains_every_hit(self):
         s = score_prospect(row(), RUBRIC)
         self.assertIn("industry_match", s.rationale)
-        self.assertIn("120 employees", s.rationale)
+        self.assertIn("6 employees", s.rationale)
+
+
+class TestGeography(unittest.TestCase):
+    def test_out_of_area_cannot_reach_hot(self):
+        """Onboarding is local, so distance has to cap the tier on its own."""
+        s = score_prospect(row(city="Boise", state="ID"), RUBRIC)
+        self.assertNotIn("geo_match", [h.name for h in s.hits])
+        self.assertEqual(s.tier, "warm")
+
+    def test_state_matches_exactly_not_as_substring(self):
+        # "az" must not fire on Azusa, CA.
+        s = score_prospect(row(city="Azusa", state="CA"), RUBRIC)
+        self.assertNotIn("geo_match", [h.name for h in s.hits])
+
+    def test_city_matches_loosely(self):
+        s = score_prospect(row(city="North Phoenix", state=""), RUBRIC)
+        self.assertIn("geo_match", [h.name for h in s.hits])
+
+    def test_state_alone_is_enough(self):
+        s = score_prospect(row(city="Sedona", state="AZ"), RUBRIC)
+        self.assertIn("geo_match", [h.name for h in s.hits])
 
 
 class TestTemplates(unittest.TestCase):

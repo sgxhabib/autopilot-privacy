@@ -31,6 +31,8 @@ class Prospect:
     role: str = ""
     website: str = ""
     industry: str = ""
+    city: str = ""
+    state: str = ""
     employee_count: int | None = None
     tech_stack: tuple[str, ...] = ()
     signal_notes: str = ""
@@ -76,6 +78,8 @@ class Prospect:
             role=str(clean.get("role") or ""),
             website=str(clean.get("website") or ""),
             industry=str(clean.get("industry") or "").lower(),
+            city=str(clean.get("city") or "").lower(),
+            state=str(clean.get("state") or "").lower(),
             employee_count=employees,
             tech_stack=stack,
             signal_notes=str(clean.get("signal_notes") or ""),

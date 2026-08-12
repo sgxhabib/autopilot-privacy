@@ -1,3 +1,4 @@
-company,contact_name,contact_email,role,website,industry,employee_count,tech_stack,signal_notes,source
-Example Co,Dana Ruiz,dana@example.com,Head of Ops,https://example.com,logistics,120,shopify;klaviyo,replace this file with your real export,manual
-Sample Industries,,info@sample.example,,https://sample.example,manufacturing,40,,role inbox and no name — scores low on purpose,manual
+company,contact_name,contact_email,role,website,industry,city,state,employee_count,tech_stack,signal_notes,source
+Example Air LLC,Dana Ruiz,dana@example-air.test,Owner,https://example-air.test,hvac,Mesa,AZ,6,housecall pro,replace this file with your real export,manual
+Sample Cooling Co,,info@sample-cooling.test,,https://sample-cooling.test,hvac,Tempe,AZ,9,,role inbox and no name — scores lower on purpose,manual
+Faraway Heating,Sam Okafor,sam@faraway-heating.test,Owner,https://faraway-heating.test,hvac,Boise,ID,8,jobber,out of service area — caps at warm by design,manual

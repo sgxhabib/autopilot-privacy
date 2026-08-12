@@ -2,13 +2,38 @@
 
 Lead generation that lives **outside** Polsia. It imports a real prospect list,
 scores it, and renders one draft email per prospect whose call to action is a
-UTM-tagged link into your Polsia-hosted site. You send the drafts by hand.
-Polsia's automation takes over once the prospect clicks.
+UTM-tagged link into <https://stillecho.polsia.io/demo>. You send the drafts by
+hand; the prospect's click is the hand-off.
 
 The split matters: Polsia's automated sending is currently broken, so this tool
 deliberately owns only the part before the click. It has no mail transport and
 no Polsia API client, so there is nothing here that can send on your behalf or
 sidestep Polsia's credit metering.
+
+**Who this campaign targets:** owner-operators running small HVAC crews in the
+Phoenix metro — the shops losing after-hours calls to voicemail. The shipped
+rubric and copy encode that ICP. Selling something else means re-tuning both.
+
+## Known gap: the demo page captures nothing
+
+Worth being clear-eyed about, because it limits what "we just get the leads"
+can mean today. `/demo` is a view-only scripted walkthrough — no form, no email
+field, no phone capture. The only conversion path on the page is the
+`mailto:stillecho@polsia.app` link.
+
+So a prospect who watches the whole demo and closes the tab is invisible to you
+beyond a UTM hit in whatever analytics the site has. There is no automated
+follow-up waiting to pick them up.
+
+Two consequences, both already reflected in this tool:
+
+1. **`utm_content` carries the company slug**, so a demo view can at least be
+   traced back to the shop you mailed.
+2. **The shipped copy asks for a reply**, not just a click, because a reply is
+   currently the only capture you control.
+
+Closing the gap properly means putting a capture form on `/demo` — that's a
+change inside Polsia, not something this tool should route around.
 
 ## Run it
 
@@ -37,7 +62,7 @@ Everything campaign-specific lives in `config.json`, which is gitignored. Copy
 
 | Key | What it does |
 |---|---|
-| `polsia_site_url` | Your Polsia site. The link target. **Required.** |
+| `polsia_site_url` | Your Polsia site — `https://stillecho.polsia.io`. **Required.** |
 | `demo_path` | Path appended to the site URL. Defaults to `/demo`. |
 | `campaign` | Becomes `utm_campaign`. Change it per send so attribution stays separable. |
 | `sender_name` | Signature line. |
@@ -48,6 +73,9 @@ Everything campaign-specific lives in `config.json`, which is gitignored. Copy
 Template placeholders: `{first_name}`, `{company}`, `{role}`, `{industry}`,
 `{website}`, `{signal_notes}`, `{demo_link}`, `{sender_name}`.
 
+Bump `campaign` on every send (it becomes `utm_campaign`) so one batch's demo
+views stay separable from the next.
+
 ## Input format
 
 CSV with a header row. `company` and `contact_email` are required on every row;
@@ -55,7 +83,7 @@ everything else is optional and simply scores lower when absent. See
 `prospects.example.csv`.
 
 ```
-company,contact_name,contact_email,role,website,industry,employee_count,tech_stack,signal_notes,source
+company,contact_name,contact_email,role,website,industry,city,state,employee_count,tech_stack,signal_notes,source
 ```
 
 `tech_stack` is `;`-separated. Duplicate email addresses are dropped with the
@@ -68,18 +96,30 @@ Python. Defaults:
 
 | Signal | Points | Fires when |
 |---|---|---|
+| `geo_match` | 40 | `city` matches a Phoenix-metro name, or `state` is AZ |
 | `industry_match` | 30 | `industry` contains one of your target verticals |
-| `size_band` | 25 | `employee_count` falls inside the configured band |
-| `tech_match` | 20 | `tech_stack` overlaps your configured tools |
-| `named_contact` | 15 | There's a real human, not a role inbox (`info@`, `sales@`, …) |
-| `decision_maker` | 10 | `role` contains a decision-making title |
+| `size_band` | 15 | `employee_count` is 2–25 — small enough that the owner still answers the phone |
+| `decision_maker` | 15 | `role` contains a decision-making title (`owner`, `founder`, …) |
+| `named_contact` | 10 | There's a real human, not a role inbox (`info@`, `sales@`, …) |
+| `tech_match` | 10 | `tech_stack` overlaps a dispatch tool you can book into |
 
-Tiers: `hot` ≥ 70, `warm` ≥ 45, `cool` below that.
+Tiers: `hot` ≥ 90, `warm` ≥ 50, `cool` below that.
+
+`city` is matched loosely, so `phoenix` also catches "North Phoenix". `state` is
+matched **exactly** — a substring test would fire `az` on "Azusa, CA".
+
+**Geography is deliberately decisive.** Onboarding is local and five days
+on-site, so a shop outside the service area shouldn't outrank one inside it no
+matter how good it looks otherwise. The weights enforce that arithmetically: a
+non-local prospect with *every* other signal firing reaches 80, which is below
+the 90 floor for `hot`. If you change any weight, keep that property — there's
+a test (`test_out_of_area_cannot_reach_hot`) that fails if you break it.
 
 **These weights are a starting point, not a calibrated rubric.** They encode a
 guess about what predicts a reply. Re-weight them once you have real reply-rate
 data. Every score carries its own breakdown in `scored.csv` so you can check
-whether a signal is actually earning its points.
+whether a signal is actually earning its points — `tech_match` in particular is
+a coin-flip, since a shop with no dispatch software may well need this more.
 
 ## Guardrails
 
