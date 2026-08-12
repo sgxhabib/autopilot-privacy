@@ -29,6 +29,7 @@ class Prospect:
     contact_email: str
     contact_name: str = ""
     role: str = ""
+    phone: str = ""
     website: str = ""
     industry: str = ""
     city: str = ""
@@ -76,6 +77,7 @@ class Prospect:
             contact_email=email,
             contact_name=str(clean.get("contact_name") or ""),
             role=str(clean.get("role") or ""),
+            phone=str(clean.get("phone") or ""),
             website=str(clean.get("website") or ""),
             industry=str(clean.get("industry") or "").lower(),
             city=str(clean.get("city") or "").lower(),

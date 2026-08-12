@@ -37,13 +37,53 @@ change inside Polsia, not something this tool should route around.
 
 ## Run it
 
-No dependencies — Python 3.11 standard library only.
+No dependencies — Python 3.11 standard library only. Two commands, run in order.
+
+### 1. `source` — turn a raw export into the prospect schema
 
 ```bash
 cd outreach
-cp config.example.json config.json     # then fill in the REPLACE-ME values
-python3 -m stillecho \
-  --prospects your-list.csv \
+python3 -m stillecho source \
+  --input raw-export.csv \
+  --label az-registry \
+  --set industry=hvac \
+  --suppress lists/already-contacted.csv \
+  --out lists/
+```
+
+Accepts a Google Places API JSON response, or a CSV from a licence registry or
+data provider with arbitrary column headers — `Business Name`, `Primary Phone`
+and `Owner Name` all get mapped automatically, and unrecognised columns are
+reported and ignored. Formatted addresses are parsed into `city` / `state`.
+
+Two files come out, and the split is the point:
+
+- `lists/prospects.csv` — has an email address, ready for step 2
+- `lists/needs-email.csv` — **real businesses whose export carried no email**
+
+Most sourcing lands in the second file. Registries and Places give you a
+company, an address and a phone; getting from there to the owner's inbox is
+manual or paid. Those rows are kept rather than dropped, and no address is ever
+guessed for them — an invented `info@` would quietly poison the reply-rate data
+the rubric is supposed to learn from.
+
+`--set FIELD=VALUE` stamps a constant you already know onto rows the export left
+blank, which matters because a registry pull has no `industry` column even
+though you searched for HVAC contractors — without it, the 30-point industry
+signal never fires for the whole import. It refuses to fill `company`,
+`contact_email`, `phone` or `website`: stamping one contact across every row is
+bulk fabrication.
+
+`--suppress` takes any CSV with email, website or company columns — point it at
+lists you've already mailed so a second pull doesn't contact the same shop
+twice. Repeatable.
+
+### 2. `draft` — score the list and write the emails
+
+```bash
+cp config.example.json config.json     # then adjust
+python3 -m stillecho draft \
+  --prospects lists/prospects.csv \
   --config config.json \
   --out out/
 ```
