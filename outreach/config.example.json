@@ -6,6 +6,10 @@
   "campaign": "phx-hvac-2026-08",
   "sender_name": "Habib",
 
+  "_compliance": "Both required. Commercial email must carry a real postal address and a working opt-out, and `send` refuses any draft missing them.",
+  "postal_address": "REPLACE-ME — a real mailing address you control",
+  "optout_line": "Don't want these? Reply STOP and I'll take you off the list.",
+
   "min_tier": "warm",
 
   "subject_template": "After-hours calls at {company}",

@@ -101,6 +101,55 @@ Output:
 - `out/scored.csv` — every prospect, ranked, with a plain-English rationale per score
 - `out/drafts/NNN-tier-name.txt` — one draft per prospect above `min_tier`
 
+### 3. `send` — deliver the drafts
+
+```bash
+export STILLECHO_SMTP_USER="you@gmail.com"
+export STILLECHO_SMTP_PASS="your-app-password"   # never goes in config.json
+
+python3 -m stillecho send \
+  --drafts out/drafts \
+  --config config.json \
+  --sent-log lists/sent.csv \
+  --optouts lists/optouts.csv \
+  --cap 40 --delay 20 \
+  --confirm
+```
+
+**Dry run is the default.** Without `--confirm` it reports what it would do and
+touches nothing — no mail, no log entry. Run it that way first, every time.
+
+For Gmail you need an **App Password** (Google Account → Security → 2-Step
+Verification → App passwords), not your normal password. It lives in the
+environment; nothing in this repo writes a credential to disk.
+
+Or run the whole chain with `./campaign.sh raw-export.csv` — see the script.
+
+### Sending safely from a free mailbox
+
+The defaults exist to keep a free Gmail alive, because losing that account
+costs more than a slow campaign:
+
+- `--cap 40` messages per run. Free Gmail allows roughly 500 recipients/day;
+  staying well under it is what avoids being flagged.
+- `--delay 20` seconds between messages, so a batch doesn't arrive as a burst.
+- Every address sent to is appended to `sent.csv`, which is read *before* the
+  next run — so re-running the same batch mails nobody twice. Point
+  `stillecho source --suppress` at the same file to keep future pulls clean.
+- `--optouts` is checked on every run, forever. When somebody replies STOP, add
+  their address to that file and they can never be mailed again.
+
+### Legal minimum for commercial email
+
+`postal_address` and `optout_line` are **required in config** — drafts won't
+render without them, and `send` refuses any draft whose body is missing either.
+
+US commercial email has to carry a real postal address you control and a working
+opt-out, and opt-outs must be honoured promptly. A reply-based opt-out ("Reply
+STOP") is used here because it costs nothing to run — but it only counts if you
+actually process the replies into `optouts.csv`. That part is on you, and it is
+not optional.
+
 Run the tests with `python3 -m unittest discover -s tests -t .`.
 
 ## Configuration

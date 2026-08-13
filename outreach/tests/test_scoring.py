@@ -112,12 +112,21 @@ class TestTemplates(unittest.TestCase):
             )
 
 
-class TestNoTransport(unittest.TestCase):
-    def test_package_imports_no_mail_library(self):
+class TestTransportIsContained(unittest.TestCase):
+    """Sending now exists, so the guard becomes *where* it may live, not whether.
+
+    Everything upstream of sender.py — importing, scoring, drafting — must stay
+    incapable of delivery, so a bug in the pipeline can never put mail on the
+    wire without going through the gated path in sender.py.
+    """
+
+    def test_only_the_sender_module_can_reach_the_network(self):
         import pathlib
 
         src = pathlib.Path(__file__).resolve().parent.parent / "stillecho"
         for py in src.glob("*.py"):
+            if py.name in ("sender.py", "cli.py"):
+                continue
             text = py.read_text()
             for banned in ("smtplib", "import requests", "urllib.request", "httpx"):
                 self.assertNotIn(banned, text, f"{py.name} must not carry a send path ({banned})")

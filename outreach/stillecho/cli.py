@@ -6,16 +6,17 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import sources
-from .pipeline import run
+from . import sender, sources
+from .pipeline import load_config, run
 
 DRAFT_BANNER = """
 Drafts written to disk. Nothing has been sent.
 
-Next steps are manual and stay that way:
-  1. Read the drafts. Fix anything that reads like a template.
-  2. Send from your inbox, or paste into Polsia if you want its credits used.
-  3. The /demo links carry UTM tags — Polsia's automation takes over on click.
+  1. Read them. Fix anything that reads like a template — you only get one
+     first impression per shop, and this list is finite.
+  2. `stillecho send` to deliver. It dry-runs unless you pass --confirm.
+  3. The /demo links carry UTM tags, so replies and demo views trace back
+     to the shop they came from.
 """
 
 SOURCE_BANNER = """
@@ -75,6 +76,68 @@ def _cmd_draft(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_send(args: argparse.Namespace) -> int:
+    if not args.drafts.is_dir():
+        print(f"error: {args.drafts} is not a directory", file=sys.stderr)
+        return 2
+
+    try:
+        cfg = load_config(args.config)
+    except (ValueError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    paths = sorted(args.drafts.glob("*.txt"))
+    if not paths:
+        print(f"error: no drafts found in {args.drafts}", file=sys.stderr)
+        return 2
+
+    try:
+        drafts = [sender.parse_draft(p) for p in paths]
+    except sender.SendError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    transport = None
+    close = None
+    try:
+        if args.confirm:
+            creds = sender.Credentials.from_env()
+            transport = sender.smtp_transport(creds)
+            close = getattr(transport, "close", None)
+            from_addr = args.from_addr or creds.user
+        else:
+            from_addr = args.from_addr or "dry-run@localhost"
+
+        report = sender.send_batch(
+            drafts,
+            from_addr=from_addr,
+            from_name=cfg["sender_name"],
+            campaign=cfg["campaign"],
+            postal_address=cfg["postal_address"],
+            optout_marker=cfg["optout_line"],
+            sent_log=args.sent_log,
+            optout_paths=args.optouts or [],
+            transport=transport,
+            confirm=args.confirm,
+            cap=args.cap,
+            delay_seconds=args.delay,
+        )
+    except sender.SendError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        if close:
+            close()
+
+    print(report.summary())
+    if report.dry_run:
+        print("\nRe-run with --confirm to send for real.")
+    else:
+        print(f"\nlogged to {args.sent_log}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="stillecho",
@@ -105,6 +168,28 @@ def main(argv: list[str] | None = None) -> int:
     p_draft.add_argument("--config", required=True, type=Path, help="campaign config JSON")
     p_draft.add_argument("--out", type=Path, default=Path("out"))
     p_draft.set_defaults(func=_cmd_draft)
+
+    p_send = sub.add_parser("send", help="send rendered drafts over SMTP (dry run unless --confirm)")
+    p_send.add_argument("--drafts", required=True, type=Path, help="directory of rendered drafts")
+    p_send.add_argument("--config", required=True, type=Path)
+    p_send.add_argument(
+        "--confirm",
+        action="store_true",
+        help="actually deliver. Without this the run is a dry run.",
+    )
+    p_send.add_argument("--from-addr", dest="from_addr", default="", help="defaults to the SMTP user")
+    p_send.add_argument("--sent-log", type=Path, default=Path("lists/sent.csv"))
+    p_send.add_argument(
+        "--optouts",
+        type=Path,
+        action="append",
+        help="CSV of addresses that asked to stop; repeatable",
+    )
+    p_send.add_argument("--cap", type=int, default=sender.DEFAULT_DAILY_CAP, help="max messages this run")
+    p_send.add_argument(
+        "--delay", type=float, default=sender.DEFAULT_DELAY_SECONDS, help="seconds between messages"
+    )
+    p_send.set_defaults(func=_cmd_send)
 
     args = parser.parse_args(argv)
     return int(args.func(args))

@@ -54,6 +54,15 @@ class _StrictFormatter(string.Formatter):
 _FORMATTER = _StrictFormatter()
 
 
+def compliance_footer(sender_name: str, postal_address: str, optout_line: str) -> str:
+    """Signature block carrying the two things commercial mail must include.
+
+    Appended at draft time rather than at send time so that what you review is
+    exactly what goes out.
+    """
+    return f"\n\n--\n{sender_name} · {postal_address}\n{optout_line}"
+
+
 def render(
     scored: ScoredProspect,
     *,
@@ -61,6 +70,8 @@ def render(
     body_template: str,
     demo_link: str,
     sender_name: str,
+    postal_address: str = "",
+    optout_line: str = "",
 ) -> Draft:
     p = scored.prospect
     fields = {
@@ -74,10 +85,14 @@ def render(
         "sender_name": sender_name,
     }
 
+    body = _FORMATTER.vformat(body_template, (), fields)
+    if postal_address or optout_line:
+        body += compliance_footer(sender_name, postal_address, optout_line)
+
     return Draft(
         to=p.contact_email,
         subject=_FORMATTER.vformat(subject_template, (), fields),
-        body=_FORMATTER.vformat(body_template, (), fields),
+        body=body,
         tier=scored.tier,
         score=scored.score,
         demo_link=demo_link,

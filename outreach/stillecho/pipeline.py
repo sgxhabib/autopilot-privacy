@@ -47,7 +47,18 @@ class RunReport:
 
 def load_config(path: Path) -> dict[str, Any]:
     cfg = json.loads(path.read_text(encoding="utf-8"))
-    for key in ("polsia_site_url", "campaign", "sender_name", "subject_template", "body_template"):
+    required = (
+        "polsia_site_url",
+        "campaign",
+        "sender_name",
+        "subject_template",
+        "body_template",
+        # Commercial mail must carry a real postal address and a working
+        # opt-out, so drafts are not renderable without them.
+        "postal_address",
+        "optout_line",
+    )
+    for key in required:
         if not cfg.get(key):
             raise ValueError(f"config is missing required key: {key}")
     cfg.setdefault("rubric", DEFAULT_RUBRIC)
@@ -107,6 +118,8 @@ def build_drafts(
                     body_template=cfg["body_template"],
                     demo_link=link,
                     sender_name=cfg["sender_name"],
+                    postal_address=cfg["postal_address"],
+                    optout_line=cfg["optout_line"],
                 )
             )
         except TemplateError as exc:
