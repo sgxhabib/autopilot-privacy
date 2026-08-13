@@ -1,0 +1,68 @@
+{
+  "_comment": "Copy to config.json and adjust. config.json is gitignored so your campaign copy and list settings stay out of the repo.",
+
+  "polsia_site_url": "https://stillecho.polsia.io",
+  "demo_path": "/demo",
+  "campaign": "phx-hvac-2026-08",
+  "sender_name": "Habib",
+
+  "_compliance": "Both required. Commercial email must carry a real postal address and a working opt-out, and `send` refuses any draft missing them.",
+  "postal_address": "REPLACE-ME — a real mailing address you control",
+  "optout_line": "Don't want these? Reply STOP and I'll take you off the list.",
+
+  "min_tier": "warm",
+
+  "subject_template": "After-hours calls at {company}",
+
+  "_no_name_note": "Used automatically when the row has no contact name — most role inboxes. Greets nobody rather than emitting 'Hi ,'. Delete both keys to skip nameless rows instead.",
+  "subject_template_no_name": "After-hours calls at {company}",
+  "body_template_no_name": "Hi — quick question for whoever handles the phones at {company}.\n\nWhen someone's AC quits at 9pm and calls, what happens right now?\n\nMost Phoenix shops your size let it roll to voicemail and catch it in the morning. By then a fair share of those callers have already booked with whoever picked up.\n\nStillecho answers those calls for you. It texts back in seconds, asks the safety and system questions, and leaves a qualified job in your inbox for the morning. Anything that smells like gas or looks electrical goes straight to a human instead.\n\nTwo-minute walkthrough, nothing to install:\n{demo_link}\n\nIf after-hours isn't a problem worth solving right now, just say so and I'll leave it there.\n\n{sender_name}",
+
+  "body_template": "Hi {first_name},\n\nQuick question — when someone's AC quits at 9pm and calls {company}, what happens right now?\n\nMost Phoenix shops your size let it roll to voicemail and catch it in the morning. By then a fair share of those callers have already booked with whoever picked up.\n\nStillecho answers those calls for you. It texts back in seconds, asks the safety and system questions, and leaves a qualified job in your inbox for the morning. Anything that smells like gas or looks electrical goes straight to a human instead.\n\nTwo-minute walkthrough, nothing to install:\n{demo_link}\n\nIf after-hours isn't a problem worth solving right now, just say so and I'll leave it there.\n\n{sender_name}",
+
+  "rubric": {
+    "signals": {
+      "geo_match": {
+        "points": 40,
+        "values": [
+          "phoenix", "mesa", "tempe", "scottsdale", "chandler", "gilbert",
+          "glendale", "peoria", "surprise", "avondale", "goodyear", "buckeye",
+          "queen creek", "apache junction", "maricopa", "sun city", "el mirage",
+          "fountain hills", "paradise valley", "tolleson", "laveen", "anthem"
+        ],
+        "states": ["az", "arizona"],
+        "detail": "inside the Phoenix service area"
+      },
+      "industry_match": {
+        "points": 30,
+        "values": ["hvac", "heating", "cooling", "air conditioning", "refrigeration", "plumbing"],
+        "detail": "industry is a target vertical"
+      },
+      "size_band": {
+        "points": 15,
+        "min_employees": 2,
+        "max_employees": 25,
+        "detail": "small enough that the owner still answers the phone"
+      },
+      "decision_maker": {
+        "points": 15,
+        "titles": ["owner", "founder", "president", "ceo", "gm", "general manager", "operations manager"],
+        "detail": "contact can say yes without a committee"
+      },
+      "named_contact": {
+        "points": 10,
+        "detail": "list has a real human, not a role inbox"
+      },
+      "tech_match": {
+        "points": 10,
+        "values": ["servicetitan", "housecall pro", "jobber", "service fusion", "fieldedge", "workiz"],
+        "detail": "already books jobs in a dispatch tool"
+      }
+    },
+    "tiers": {
+      "hot": 90,
+      "warm": 50,
+      "cool": 0
+    }
+  }
+}
