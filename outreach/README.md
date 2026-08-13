@@ -14,6 +14,14 @@ sidestep Polsia's credit metering.
 Phoenix metro — the shops losing after-hours calls to voicemail. The shipped
 rubric and copy encode that ICP. Selling something else means re-tuning both.
 
+**Phoenix is the market, served remotely.** Two things follow. Arizona doesn't
+observe daylight saving, so Phoenix is UTC−7 year-round — it matches Pacific in
+summer and Mountain in winter, and the gap between your clock and your
+prospects' moves twice a year. Compute send times in Phoenix time rather than
+off your own clock. And see `docs/polsia-location-copy-prompt.md`: the site
+currently claims a Phoenix address, which needs correcting before this outreach
+drives traffic to it.
+
 ## Known gap: the demo page captures nothing
 
 Worth being clear-eyed about, because it limits what "we just get the leads"
