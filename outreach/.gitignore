@@ -5,6 +5,7 @@ config.json
 out/
 *.csv
 !prospects.example.csv
+!my-list-template.csv
 
 __pycache__/
 *.pyc

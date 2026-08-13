@@ -14,6 +14,10 @@
 
   "subject_template": "After-hours calls at {company}",
 
+  "_no_name_note": "Used automatically when the row has no contact name — most role inboxes. Greets nobody rather than emitting 'Hi ,'. Delete both keys to skip nameless rows instead.",
+  "subject_template_no_name": "After-hours calls at {company}",
+  "body_template_no_name": "Hi — quick question for whoever handles the phones at {company}.\n\nWhen someone's AC quits at 9pm and calls, what happens right now?\n\nMost Phoenix shops your size let it roll to voicemail and catch it in the morning. By then a fair share of those callers have already booked with whoever picked up.\n\nStillecho answers those calls for you. It texts back in seconds, asks the safety and system questions, and leaves a qualified job in your inbox for the morning. Anything that smells like gas or looks electrical goes straight to a human instead.\n\nTwo-minute walkthrough, nothing to install:\n{demo_link}\n\nIf after-hours isn't a problem worth solving right now, just say so and I'll leave it there.\n\n{sender_name}",
+
   "body_template": "Hi {first_name},\n\nQuick question — when someone's AC quits at 9pm and calls {company}, what happens right now?\n\nMost Phoenix shops your size let it roll to voicemail and catch it in the morning. By then a fair share of those callers have already booked with whoever picked up.\n\nStillecho answers those calls for you. It texts back in seconds, asks the safety and system questions, and leaves a qualified job in your inbox for the morning. Anything that smells like gas or looks electrical goes straight to a human instead.\n\nTwo-minute walkthrough, nothing to install:\n{demo_link}\n\nIf after-hours isn't a problem worth solving right now, just say so and I'll leave it there.\n\n{sender_name}",
 
   "rubric": {

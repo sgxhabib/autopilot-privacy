@@ -110,12 +110,21 @@ def build_drafts(
             path=cfg["demo_path"],
             campaign=cfg["campaign"],
         )
+        # A hand-built list is mostly role inboxes with no contact name. Rather
+        # than skip all of them, fall back to copy that doesn't greet anyone by
+        # name — still never a half-merged "Hi ,".
+        subject_template = cfg["subject_template"]
+        body_template = cfg["body_template"]
+        if not s.prospect.first_name and cfg.get("body_template_no_name"):
+            body_template = cfg["body_template_no_name"]
+            subject_template = cfg.get("subject_template_no_name", subject_template)
+
         try:
             drafts.append(
                 render(
                     s,
-                    subject_template=cfg["subject_template"],
-                    body_template=cfg["body_template"],
+                    subject_template=subject_template,
+                    body_template=body_template,
                     demo_link=link,
                     sender_name=cfg["sender_name"],
                     postal_address=cfg["postal_address"],

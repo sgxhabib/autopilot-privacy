@@ -112,6 +112,53 @@ class TestTemplates(unittest.TestCase):
             )
 
 
+class TestNoNameFallback(unittest.TestCase):
+    def _cfg(self, **over):
+        cfg = {
+            "polsia_site_url": "https://x.test",
+            "demo_path": "/demo",
+            "campaign": "c1",
+            "sender_name": "Habib",
+            "postal_address": "1 A St",
+            "optout_line": "Reply STOP.",
+            "subject_template": "Hi {first_name}",
+            "body_template": "Hi {first_name}, body",
+            "min_tier": "cool",
+            "rubric": RUBRIC,
+        }
+        cfg.update(over)
+        return cfg
+
+    def _drafts(self, cfg, contact_name):
+        from stillecho.pipeline import RunReport, build_drafts
+        from stillecho.scoring import score_all
+
+        scored = score_all([row(contact_name=contact_name)], RUBRIC)
+        report = RunReport()
+        return build_drafts(scored, cfg, report), report
+
+    def test_nameless_row_uses_the_fallback_copy(self):
+        cfg = self._cfg(
+            subject_template_no_name="About {company}",
+            body_template_no_name="Hi — about {company}",
+        )
+        drafts, report = self._drafts(cfg, "")
+
+        self.assertEqual(len(drafts), 1)
+        self.assertEqual(drafts[0].subject, "About Acme Air")
+        self.assertEqual(report.needs_manual, [])
+
+    def test_named_row_still_uses_the_personal_copy(self):
+        cfg = self._cfg(body_template_no_name="Hi — about {company}")
+        drafts, _ = self._drafts(cfg, "Dana Ruiz")
+        self.assertIn("Hi Dana", drafts[0].body)
+
+    def test_without_a_fallback_the_row_is_flagged_not_mailed(self):
+        drafts, report = self._drafts(self._cfg(), "")
+        self.assertEqual(drafts, [])
+        self.assertEqual(len(report.needs_manual), 1)
+
+
 class TestTransportIsContained(unittest.TestCase):
     """Sending now exists, so the guard becomes *where* it may live, not whether.
 
